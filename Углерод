@@ -1,0 +1,50 @@
+# Данные
+data <- data.frame(
+  Участок = 1:4,
+  Углерод = c(0.2, 0.68, 1.88, 6.12)
+)
+
+# Построение диаграммы
+bp <- barplot(data$Углерод,
+              names.arg = 2:5,  # Изменили подписи на 2,3,4,5
+              main = "Запас углерода в древесной растительности, т/га",
+              xlab = "Номера участков",     # Изменили подпись оси X
+              ylab = "Запас углерода в т/га",
+              col = "grey",
+              ylim = c(0, 7))
+
+# Добавление подписей значений
+text(x = bp, 
+     y = data$Углерод + 0.3, 
+     labels = sprintf("%.2f", data$Углерод), 
+     cex = 1.2)
+
+# Добавление линии тренда
+# Создаем линейную модель
+model <- lm(Углерод ~ Участок, data = data)
+
+# Получаем предсказанные значения
+predicted <- predict(model, newdata = data)
+
+# Добавляем линию тренда
+lines(x = bp, y = predicted, col = "black", lwd = 2, lty = 2)
+
+# Добавляем точки на линию тренда
+points(x = bp, y = predicted, col = "black", pch = 16)
+
+# Вычисляем R²
+r_squared <- summary(model)$r.squared
+
+# Добавляем легенду с R²
+legend("topleft", 
+       legend = paste("R² =", round(r_squared, 3)),
+       bty = "n",
+       cex = 0.9)
+
+# Добавляем уравнение тренда в легенду
+intercept <- round(coef(model)[1], 3)
+slope <- round(coef(model)[2], 3)
+legend("top", 
+       legend = paste("y =", slope, "x +", intercept),
+       bty = "n",
+       cex = 0.9)
